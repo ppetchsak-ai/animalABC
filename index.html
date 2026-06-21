@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7c5cff" />
+  <title>Animal Alphabet Match • จับคู่สัตว์ A–Z</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Prompt:wght@400;500;600;700&display=swap');
+
+    :root {
+      --ink:#26304a;
+      --muted:#6f7892;
+      --purple:#7c5cff;
+      --purple-dark:#6045e7;
+      --pink:#ff6fae;
+      --yellow:#ffd85a;
+      --green:#35c98c;
+      --red:#ff5f69;
+      --sky:#64c9ff;
+      --card:#ffffff;
+      --shadow:0 14px 34px rgba(72,61,139,.15);
+      --radius:28px;
+    }
+
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;font-family:'Prompt',-apple-system,BlinkMacSystemFont,'Noto Sans Thai','Tahoma',sans-serif;color:var(--ink);background:#f7f5ff}
+    body{overflow-x:hidden}
+    button{font:inherit}
+
+    .app-shell{
+      min-height:100vh;
+      padding:clamp(12px,2vw,24px);
+      background:
+        radial-gradient(circle at 8% 8%, rgba(255,216,90,.42) 0 11%, transparent 12%),
+        radial-gradient(circle at 94% 12%, rgba(100,201,255,.34) 0 12%, transparent 13%),
+        radial-gradient(circle at 15% 92%, rgba(255,111,174,.22) 0 11%, transparent 12%),
+        linear-gradient(145deg,#fffaf0 0%,#f6f3ff 45%,#eefaff 100%);
+      position:relative;
+      isolation:isolate;
+    }
+    .app-shell:before,.app-shell:after{
+      content:"";position:fixed;border-radius:50%;filter:blur(1px);z-index:-1;pointer-events:none
+    }
+    .app-shell:before{width:220px;height:220px;right:-80px;bottom:12%;background:rgba(124,92,255,.10)}
+    .app-shell:after{width:180px;height:180px;left:-70px;top:37%;background:rgba(53,201,140,.10)}
+
+    .topbar{
+      max-width:1180px;margin:0 auto 14px;display:flex;align-items:center;justify-content:space-between;gap:12px
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand-badge{width:56px;height:56px;border-radius:20px;background:linear-gradient(145deg,var(--purple),var(--pink));display:grid;place-items:center;color:#fff;font-family:'Baloo 2';font-size:30px;font-weight:800;box-shadow:0 10px 22px rgba(124,92,255,.28);transform:rotate(-5deg)}
+    .brand h1{font-family:'Baloo 2','Prompt';font-size:clamp(22px,3vw,36px);line-height:1;margin:0;white-space:nowrap}
+    .brand p{margin:5px 0 0;color:var(--muted);font-size:clamp(12px,1.7vw,15px)}
+    .icon-btn{width:48px;height:48px;border:0;border-radius:17px;background:#fff;box-shadow:var(--shadow);font-size:22px;cursor:pointer;display:grid;place-items:center;transition:.2s}
+    .icon-btn:active{transform:scale(.93)}
+
+    .hud{
+      max-width:1180px;margin:0 auto 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px
+    }
+    .hud-card{background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:2px solid rgba(255,255,255,.9);border-radius:20px;padding:10px 14px;box-shadow:0 8px 22px rgba(67,55,130,.09);display:flex;align-items:center;gap:10px;min-height:62px}
+    .hud-icon{font-size:28px;line-height:1}
+    .hud-label{font-size:12px;color:var(--muted);line-height:1.2}
+    .hud-value{font-family:'Baloo 2';font-size:24px;font-weight:800;line-height:1.1}
+    .progress-wrap{grid-column:span 2}
+    .progress{height:13px;border-radius:999px;background:#ece9fb;overflow:hidden;margin-top:6px}
+    .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--green),#7be1b8);border-radius:inherit;transition:width .45s ease}
+
+    .board-wrap{
+      max-width:1180px;margin:0 auto;background:rgba(255,255,255,.72);border:3px solid rgba(255,255,255,.95);border-radius:34px;box-shadow:0 24px 60px rgba(67,55,130,.14);padding:clamp(12px,2.3vw,24px);position:relative;overflow:hidden
+    }
+    .instruction{text-align:center;font-size:clamp(15px,2vw,20px);font-weight:700;margin:0 0 14px;color:#544f73}
+    .instruction strong{color:var(--purple)}
+
+    .match-board{position:relative;display:grid;grid-template-columns:minmax(120px,.82fr) minmax(190px,1.28fr);gap:clamp(62px,10.5vw,158px);align-items:start;min-height:420px}
+    .column{display:grid;gap:14px;position:relative;z-index:2}
+    .column-title{text-align:center;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:-3px}
+
+    .match-card{position:relative;width:100%;min-height:128px;border:0;border-radius:26px;background:var(--card);box-shadow:0 9px 22px rgba(69,61,128,.13);cursor:pointer;transition:transform .18s,box-shadow .18s,outline .18s,opacity .18s;display:flex;align-items:center;justify-content:center;overflow:hidden;outline:4px solid transparent;touch-action:manipulation}
+    .match-card:hover{transform:translateY(-2px);box-shadow:0 13px 28px rgba(69,61,128,.18)}
+    .match-card:active{transform:scale(.97)}
+    .match-card.selected{outline-color:var(--yellow);box-shadow:0 0 0 7px rgba(255,216,90,.25),0 14px 30px rgba(69,61,128,.18)}
+    .match-card.correct{outline-color:var(--green);background:#effff8;cursor:default;animation:pop .36s ease}
+    .match-card.wrong{outline-color:var(--red);animation:shake .38s ease}
+    .match-card.disabled{pointer-events:none}
+
+    .letter-card{font-family:'Baloo 2';font-size:clamp(58px,8vw,92px);font-weight:800;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.08)}
+    .letter-card:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,var(--letter-a),var(--letter-b));z-index:-1}
+    .letter-card .sound-dot{position:absolute;right:12px;top:10px;font-size:19px;background:rgba(255,255,255,.86);color:#5a5274;width:34px;height:34px;border-radius:13px;display:grid;place-items:center;text-shadow:none}
+
+    .animal-card{padding:8px;min-height:150px;background:#fff}
+    .animal-card img{width:100%;height:136px;object-fit:contain;border-radius:20px;pointer-events:none;transition:transform .25s}
+    .animal-card:hover img{transform:scale(1.045)}
+    .animal-card .paw{position:absolute;right:10px;bottom:8px;width:32px;height:32px;border-radius:50%;background:#fff6d8;display:grid;place-items:center;font-size:18px}
+
+    .connector{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+    .line{fill:none;stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 3px 3px rgba(0,0,0,.12));stroke-dasharray:18 10;animation:dash .6s linear infinite}
+    .line.correct-line{stroke:var(--green);stroke-dasharray:none;animation:lineIn .3s ease}
+    .line.wrong-line{stroke:var(--red)}
+    .endpoint{stroke:#fff;stroke-width:5}
+
+    .footer-actions{max-width:1180px;margin:14px auto 0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    .main-btn{border:0;border-radius:18px;padding:13px 21px;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 10px 22px rgba(69,61,128,.16);transition:.2s}
+    .main-btn:active{transform:scale(.96)}
+    .primary{background:linear-gradient(145deg,var(--purple),var(--purple-dark));color:#fff}
+    .secondary{background:#fff;color:#574e7a}
+
+    .overlay{position:fixed;inset:0;background:rgba(38,31,73,.48);backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;z-index:50;opacity:0;pointer-events:none;transition:.25s}
+    .overlay.show{opacity:1;pointer-events:auto}
+    .modal{width:min(560px,100%);background:#fff;border-radius:34px;padding:clamp(22px,5vw,36px);text-align:center;box-shadow:0 30px 80px rgba(30,23,63,.28);transform:translateY(18px) scale(.98);transition:.25s;position:relative;overflow:hidden}
+    .overlay.show .modal{transform:none}
+    .modal:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#fff1b8;right:-100px;top:-120px;z-index:0}
+    .modal>*{position:relative;z-index:1}
+    .mascot{font-size:76px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.12));animation:float 2.2s ease-in-out infinite}
+    .modal h2{font-family:'Baloo 2','Prompt';font-size:clamp(28px,5vw,42px);line-height:1.05;margin:7px 0;color:#463a75}
+    .modal p{color:var(--muted);font-size:16px;margin:8px 0 20px}
+    .mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+    .mode-btn{border:3px solid #eeeafc;background:#faf9ff;border-radius:22px;padding:14px 8px;cursor:pointer;color:#5b537a;font-weight:700;transition:.2s}
+    .mode-btn span{display:block;font-size:29px;margin-bottom:5px}
+    .mode-btn.active{border-color:var(--purple);background:#f1edff;color:var(--purple-dark);transform:translateY(-3px)}
+    .start-btn{width:100%;border:0;border-radius:20px;padding:15px 20px;background:linear-gradient(145deg,var(--green),#24b479);color:#fff;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 12px 26px rgba(53,201,140,.28)}
+
+    .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);background:#2e3450;color:#fff;padding:12px 20px;border-radius:18px;font-weight:700;z-index:80;box-shadow:0 12px 30px rgba(0,0,0,.2);transition:.28s;white-space:nowrap}
+    .toast.show{transform:translate(-50%,0)}
+
+    .confetti{position:fixed;top:-20px;width:12px;height:20px;border-radius:4px;z-index:70;pointer-events:none;animation:fall 2.4s linear forwards}
+
+    @keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-2deg)}75%{transform:translateX(8px) rotate(2deg)}}
+    @keyframes dash{to{stroke-dashoffset:-28}}
+    @keyframes lineIn{from{stroke-dasharray:1 500;stroke-dashoffset:500}to{stroke-dasharray:500 0;stroke-dashoffset:0}}
+    @keyframes float{50%{transform:translateY(-8px) rotate(3deg)}}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+
+
+    /* iPad / tablet layout: bigger animal pictures, easy tapping, balanced two columns */
+    @media (min-width:701px) and (max-width:1194px){
+      .app-shell{min-height:100dvh;padding:clamp(14px,2.2vw,22px);display:grid;grid-template-rows:auto auto 1fr auto}
+      .topbar,.hud,.board-wrap,.footer-actions{width:min(100%,1120px)}
+      .topbar{margin-bottom:10px}
+      .brand-badge{width:58px;height:58px;border-radius:20px;font-size:31px}
+      .brand h1{font-size:clamp(30px,4.6vw,48px)}
+      .brand p{font-size:clamp(13px,1.8vw,17px)}
+      .hud{grid-template-columns:1fr 1fr 2fr;gap:12px;margin-bottom:12px}
+      .progress-wrap{grid-column:auto}
+      .hud-card{min-height:62px;padding:10px 15px;border-radius:22px}
+      .hud-value{font-size:27px}
+      .board-wrap{border-radius:36px;padding:clamp(14px,2.1vw,24px)}
+      .instruction{font-size:clamp(18px,2.4vw,24px);margin-bottom:12px}
+      .match-board{
+        --tablet-card-h:clamp(118px, calc((64dvh - 60px) / var(--pairs)), 166px);
+        grid-template-columns:minmax(210px,.78fr) minmax(300px,1.22fr);
+        gap:clamp(88px,12vw,165px);
+        min-height:calc((var(--tablet-card-h) * var(--pairs)) + (14px * (var(--pairs) - 1)) + 28px);
+      }
+      .column{gap:14px}
+      .column-title{font-size:16px;margin-bottom:0}
+      .match-card{min-height:var(--tablet-card-h);border-radius:30px;outline-width:5px}
+      .letter-card{font-size:clamp(76px, calc(var(--tablet-card-h) * .66), 112px)}
+      .letter-card .sound-dot{width:40px;height:40px;border-radius:15px;font-size:22px;right:14px;top:12px}
+      .animal-card{padding:9px;min-height:var(--tablet-card-h)}
+      .animal-card img{height:calc(var(--tablet-card-h) - 18px);max-height:170px;border-radius:23px}
+      .animal-card .paw{width:38px;height:38px;font-size:21px}
+      .line{stroke-width:10}
+      .endpoint{stroke-width:6}
+      .main-btn{font-size:18px;padding:14px 24px;border-radius:20px}
+    }
+
+    @media (min-width:701px) and (max-width:1194px) and (orientation:landscape){
+      .app-shell{padding:12px 18px}
+      .topbar{margin-bottom:8px}
+      .brand-badge{width:50px;height:50px;border-radius:18px;font-size:28px}
+      .brand h1{font-size:clamp(30px,4vw,44px)}
+      .brand p{display:none}
+      .hud{margin-bottom:8px;gap:10px}
+      .hud-card{min-height:52px;padding:7px 13px}
+      .hud-icon{font-size:24px}.hud-value{font-size:23px}.progress{height:10px}
+      .board-wrap{padding:12px 16px;border-radius:30px}
+      .instruction{font-size:18px;margin-bottom:8px}
+      .match-board{
+        --tablet-card-h:clamp(92px, calc((58dvh - 44px) / var(--pairs)), 132px);
+        grid-template-columns:minmax(200px,.75fr) minmax(320px,1.25fr);
+        gap:clamp(90px,13vw,170px);
+      }
+      .column{gap:10px}
+      .column-title{font-size:14px}
+      .animal-card img{height:calc(var(--tablet-card-h) - 14px);max-height:128px}
+      .footer-actions{margin-top:8px}
+      .main-btn{font-size:16px;padding:11px 19px}
+    }
+
+    @media(max-width:700px){
+      .app-shell{padding:10px}
+      .topbar{margin-bottom:10px}
+      .brand-badge{width:46px;height:46px;border-radius:16px;font-size:25px}
+      .brand p{display:none}
+      .hud{grid-template-columns:repeat(2,1fr)}
+      .progress-wrap{grid-column:span 2}
+      .hud-card{min-height:54px;padding:8px 10px;border-radius:17px}
+      .hud-icon{font-size:23px}.hud-value{font-size:21px}
+      .board-wrap{border-radius:25px;padding:10px}
+      .match-board{grid-template-columns:minmax(92px,.76fr) minmax(130px,1.24fr);gap:38px;min-height:380px}
+      .column{gap:10px}
+      .match-card{min-height:92px;border-radius:19px}
+      .letter-card{font-size:58px}
+      .animal-card{min-height:103px;padding:4px}
+      .animal-card img{height:94px}
+      .line{stroke-width:7}
+      .mode-grid{grid-template-columns:1fr;gap:8px}
+      .mode-btn{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px}
+      .mode-btn span{margin:0}
+    }
+
+    @media(max-height:620px) and (orientation:landscape){
+      .topbar{margin-bottom:8px}.brand p{display:none}.hud{display:flex}.hud-card{flex:1;min-height:48px;padding:6px 10px}.progress-wrap{display:none}
+      .board-wrap{padding:10px}.instruction{margin-bottom:8px}.match-board{min-height:260px}.column{grid-template-columns:repeat(var(--pairs),1fr);gap:8px}.column-title{grid-column:1/-1}.match-board{grid-template-columns:1fr 1fr;gap:54px}.match-card{min-height:90px}.animal-card img{height:85px}.footer-actions{margin-top:8px}
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">A+</div>
+      <div><h1>Animal Alphabet Match</h1><p>เกมจับคู่ตัวอักษรกับสัตว์ สำหรับเด็ก 2–5 ปี</p></div>
+    </div>
+    <button class="icon-btn" id="soundToggle" aria-label="เปิดหรือปิดเสียง">🔊</button>
+  </header>
+
+  <section class="hud" aria-label="ข้อมูลเกม">
+    <div class="hud-card"><div class="hud-icon">⭐</div><div><div class="hud-label">คะแนนสะสม</div><div class="hud-value" id="score">0</div></div></div>
+    <div class="hud-card"><div class="hud-icon">🏆</div><div><div class="hud-label">ดาวรางวัล</div><div class="hud-value" id="stars">0</div></div></div>
+    <div class="hud-card progress-wrap"><div class="hud-icon">🐾</div><div style="flex:1"><div class="hud-label">รู้จักสัตว์แล้ว <b id="learnedText">0 / 26</b></div><div class="progress"><div class="progress-bar" id="progressBar"></div></div></div></div>
+  </section>
+
+  <main class="board-wrap">
+    <p class="instruction">แตะ <strong>ตัวอักษร</strong> แล้วแตะ <strong>สัตว์ที่ตรงกัน</strong></p>
+    <div class="match-board" id="board">
+      <svg class="connector" id="connector" aria-hidden="true"></svg>
+      <section class="column" id="letterColumn"><div class="column-title">ตัวอักษร</div></section>
+      <section class="column" id="animalColumn"><div class="column-title">รูปสัตว์</div></section>
+    </div>
+  </main>
+
+  <div class="footer-actions">
+    <button class="main-btn secondary" id="repeatBtn">🔁 เริ่มรอบใหม่</button>
+    <button class="main-btn primary" id="nextBtn">➡️ สัตว์ชุดต่อไป</button>
+  </div>
+</div>
+
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <div class="mascot">🦁</div>
+    <h2>มาจับคู่สัตว์กัน!</h2>
+    <p>เลือกระดับตามวัย แล้วช่วยเจ้าสัตว์น้อยหาตัวอักษรของตัวเอง</p>
+    <div class="mode-grid" id="modeGrid">
+      <button class="mode-btn" data-pairs="3"><span>🐣</span>วัย 2–3 ปี<br><small>3 คู่</small></button>
+      <button class="mode-btn active" data-pairs="4"><span>🐥</span>วัย 3–4 ปี<br><small>4 คู่</small></button>
+      <button class="mode-btn" data-pairs="5"><span>🦉</span>วัย 4–5 ปี<br><small>5 คู่</small></button>
+    </div>
+    <button class="start-btn" id="startBtn">▶ เริ่มเล่น</button>
+  </div>
+</div>
+
+<div class="overlay" id="winOverlay">
+  <div class="modal">
+    <div class="mascot" id="winMascot">🎉</div>
+    <h2>เก่งมาก!</h2>
+    <p id="winMessage">จับคู่ครบทุกตัวแล้ว</p>
+    <button class="start-btn" id="continueBtn">เล่นชุดต่อไป ➜</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">ถูกต้อง!</div>
+
+<script>
+const animals = [
+  {l:'A',en:'Alligator',th:'จระเข้',img:'A_Alligator_512x512.png'},
+  {l:'B',en:'Bear',th:'หมี',img:'B_Bear_512x512.png'},
+  {l:'C',en:'Cat',th:'แมว',img:'C_Cat_512x512.png'},
+  {l:'D',en:'Dog',th:'สุนัข',img:'D_Dog_512x512.png'},
+  {l:'E',en:'Elephant',th:'ช้าง',img:'E_Elephant_512x512.png'},
+  {l:'F',en:'Fox',th:'สุนัขจิ้งจอก',img:'F_Fox_512x512.png'},
+  {l:'G',en:'Giraffe',th:'ยีราฟ',img:'G_Giraffe_512x512.png'},
+  {l:'H',en:'Horse',th:'ม้า',img:'H_Horse_512x512.png'},
+  {l:'I',en:'Iguana',th:'อีกัวนา',img:'I_Iguana_512x512.png'},
+  {l:'J',en:'Jaguar',th:'เสือจากัวร์',img:'J_Jaguar_512x512.png'},
+  {l:'K',en:'Kangaroo',th:'จิงโจ้',img:'K_Kangaroo_512x512.png'},
+  {l:'L',en:'Lion',th:'สิงโต',img:'L_Lion_512x512.png'},
+  {l:'M',en:'Monkey',th:'ลิง',img:'M_Monkey_512x512.png'},
+  {l:'N',en:'Nightingale',th:'นกไนติงเกล',img:'N_Nightingale_512x512.png'},
+  {l:'O',en:'Owl',th:'นกฮูก',img:'O_Owl_512x512.png'},
+  {l:'P',en:'Panda',th:'แพนด้า',img:'P_Panda_512x512.png'},
+  {l:'Q',en:'Quail',th:'นกกระทา',img:'Q_Quail_512x512.png'},
+  {l:'R',en:'Rabbit',th:'กระต่าย',img:'R_Rabbit_512x512.png'},
+  {l:'S',en:'Snake',th:'งู',img:'S_Snake_512x512.png'},
+  {l:'T',en:'Tiger',th:'เสือ',img:'T_Tiger_512x512.png'},
+  {l:'U',en:'Urchin',th:'เม่นทะเล',img:'U_Urchin_512x512.png'},
+  {l:'V',en:'Vulture',th:'แร้ง',img:'V_Vulture_512x512.png'},
+  {l:'W',en:'Whale',th:'วาฬ',img:'W_Whale_512x512.png'},
+  {l:'X',en:'X-ray Fish',th:'ปลาเอ็กซเรย์',img:'X_X_ray_Fish_512x512.png'},
+  {l:'Y',en:'Yak',th:'จามรี',img:'Y_Yak_512x512.png'},
+  {l:'Z',en:'Zebra',th:'ม้าลาย',img:'Z_Zebra_512x512.png'}
+];
+
+const palettes = [
+  ['#ff7fae','#ffb36b'],['#6cc9ff','#7c87ff'],['#62d9a4','#36b9b0'],['#b47cff','#7c5cff'],['#ffd85a','#ff9e5c']
+];
+
+const $ = s => document.querySelector(s);
+const letterColumn = $('#letterColumn');
+const animalColumn = $('#animalColumn');
+const connector = $('#connector');
+const board = $('#board');
+let pairCount = 4;
+let roundAnimals = [];
+let chosenLetter = null;
+let chosenAnimal = null;
+let locked = false;
+let matched = new Set();
+let currentCursor = Number(localStorage.getItem('animalCursor') || 0);
+let score = Number(localStorage.getItem('animalScore') || 0);
+let learned = new Set(JSON.parse(localStorage.getItem('animalLearned') || '[]'));
+let soundOn = localStorage.getItem('animalSound') !== 'off';
+let activeDeck = JSON.parse(localStorage.getItem('animalDeck') || 'null');
+if (!Array.isArray(activeDeck) || activeDeck.length !== 26) activeDeck = shuffle([...Array(26).keys()]);
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+  return arr;
+}
+function save(){
+  localStorage.setItem('animalCursor',currentCursor);
+  localStorage.setItem('animalScore',score);
+  localStorage.setItem('animalLearned',JSON.stringify([...learned]));
+  localStorage.setItem('animalSound',soundOn?'on':'off');
+  localStorage.setItem('animalDeck',JSON.stringify(activeDeck));
+}
+function updateHud(){
+  $('#score').textContent=score;
+  $('#stars').textContent=Math.floor(score/100);
+  $('#learnedText').textContent=`${learned.size} / 26`;
+  $('#progressBar').style.width=`${learned.size/26*100}%`;
+  $('#soundToggle').textContent=soundOn?'🔊':'🔇';
+}
+function nextAnimals(){
+  if(currentCursor + pairCount > 26){activeDeck=shuffle([...Array(26).keys()]);currentCursor=0}
+  const ids=activeDeck.slice(currentCursor,currentCursor+pairCount);
+  currentCursor+=pairCount;
+  save();
+  return ids.map(i=>animals[i]);
+}
+
+function createRound(useSame=false){
+  chosenLetter=null;chosenAnimal=null;locked=false;matched.clear();connector.innerHTML='';
+  if(!useSame || !roundAnimals.length) roundAnimals=nextAnimals();
+  board.style.setProperty('--pairs',pairCount);
+  letterColumn.innerHTML='<div class="column-title">ตัวอักษร</div>';
+  animalColumn.innerHTML='<div class="column-title">รูปสัตว์</div>';
+
+  const letterOrder=shuffle([...roundAnimals]);
+  const animalOrder=shuffle([...roundAnimals]);
+  letterOrder.forEach((a,i)=>{
+    const b=document.createElement('button');
+    const p=palettes[i%palettes.length];
+    b.className='match-card letter-card';
+    b.dataset.key=a.l;b.dataset.type='letter';
+    b.style.setProperty('--letter-a',p[0]);b.style.setProperty('--letter-b',p[1]);
+    b.innerHTML=`<span>${a.l}</span><span class="sound-dot">🔈</span>`;
+    b.setAttribute('aria-label',`ตัวอักษร ${a.l}`);
+    b.addEventListener('click',()=>selectCard(b,a,'letter'));
+    letterColumn.appendChild(b);
+  });
+  animalOrder.forEach(a=>{
+    const b=document.createElement('button');
+    b.className='match-card animal-card';b.dataset.key=a.l;b.dataset.type='animal';
+    b.innerHTML=`<img src="assets/animals/${a.img}" alt="${a.en}"><span class="paw">🐾</span>`;
+    b.setAttribute('aria-label',a.th);
+    b.addEventListener('click',()=>selectCard(b,a,'animal'));
+    animalColumn.appendChild(b);
+  });
+  updateHud();
+  requestAnimationFrame(redrawLines);
+}
+
+function selectCard(el,animal,type){
+  if(locked || matched.has(animal.l)) return;
+  playTap();
+  if(type==='letter'){
+    if(chosenLetter?.el) chosenLetter.el.classList.remove('selected');
+    chosenLetter={el,animal};el.classList.add('selected');
+    speakLetter(animal.l);
+  }else{
+    if(chosenAnimal?.el) chosenAnimal.el.classList.remove('selected');
+    chosenAnimal={el,animal};el.classList.add('selected');
+    speakAnimal(animal);
+  }
+  if(chosenLetter && chosenAnimal) checkPair();
+}
+
+function checkPair(){
+  locked=true;
+  const ok=chosenLetter.animal.l===chosenAnimal.animal.l;
+  drawTempLine(chosenLetter.el,chosenAnimal.el,ok);
+  if(ok){
+    const a=chosenLetter.animal;
+    chosenLetter.el.classList.remove('selected');chosenAnimal.el.classList.remove('selected');
+    chosenLetter.el.classList.add('correct');chosenAnimal.el.classList.add('correct');
+    chosenLetter.el.dataset.matched='1';chosenAnimal.el.dataset.matched='1';
+    matched.add(a.l);learned.add(a.l);score+=10;
+    playCorrect();showToast(`ถูกต้อง! ${a.l} is for ${a.en} ${animalEmoji(a.l)}`);
+    speakMatch(a);
+    chosenLetter=null;chosenAnimal=null;locked=false;save();updateHud();
+    if(matched.size===roundAnimals.length) setTimeout(roundComplete,950);
+  }else{
+    chosenLetter.el.classList.add('wrong');chosenAnimal.el.classList.add('wrong');
+    playWrong();showToast('ลองใหม่อีกครั้งนะ 💛');
+    setTimeout(()=>{
+      document.querySelectorAll('.wrong,.selected').forEach(x=>x.classList.remove('wrong','selected'));
+      connector.querySelectorAll('.wrong-line,.temp-endpoint').forEach(x=>x.remove());
+      chosenLetter=null;chosenAnimal=null;locked=false;
+    },850);
+  }
+}
+
+function getPoint(el,side){
+  const br=board.getBoundingClientRect(),r=el.getBoundingClientRect();
+  return {x:(side==='right'?r.right:r.left)-br.left,y:r.top-br.top+r.height/2};
+}
+function curvePath(a,b){
+  const bend=Math.max(35,(b.x-a.x)*.42);
+  return `M ${a.x} ${a.y} C ${a.x+bend} ${a.y}, ${b.x-bend} ${b.y}, ${b.x} ${b.y}`;
+}
+function makeSvg(tag,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e}
+function drawTempLine(left,right,ok){
+  const a=getPoint(left,'right'),b=getPoint(right,'left');
+  const path=makeSvg('path',{d:curvePath(a,b),class:`line ${ok?'correct-line':'wrong-line'}`});
+  if(ok){path.dataset.key=left.dataset.key}else{path.classList.add('wrong-line')}
+  connector.appendChild(path);
+  const c1=makeSvg('circle',{cx:a.x,cy:a.y,r:8,fill:ok?'#35c98c':'#ff5f69',class:ok?'':'temp-endpoint'});
+  const c2=makeSvg('circle',{cx:b.x,cy:b.y,r:8,fill:ok?'#35c98c':'#ff5f69',class:ok?'':'temp-endpoint'});
+  if(ok){c1.dataset.key=left.dataset.key;c2.dataset.key=left.dataset.key}
+  connector.append(c1,c2);
+}
+function redrawLines(){
+  const keys=[...matched];connector.innerHTML='';
+  keys.forEach(k=>{
+    const l=letterColumn.querySelector(`[data-key="${k}"]`),a=animalColumn.querySelector(`[data-key="${k}"]`);
+    if(l&&a) drawTempLine(l,a,true);
+  });
+}
+
+function roundComplete(){
+  score+=20;save();updateHud();playWin();confetti();
+  $('#winMessage').textContent=`ได้เพิ่ม 20 คะแนน • รู้จักสัตว์แล้ว ${learned.size} ตัว`;
+  $('#winOverlay').classList.add('show');
+  if(soundOn) setTimeout(()=>speak('เก่งมาก จับคู่ครบแล้ว','th-TH',.9),200);
+}
+function confetti(){
+  const colors=['#7c5cff','#ff6fae','#ffd85a','#35c98c','#64c9ff'];
+  for(let i=0;i<44;i++){
+    const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=colors[i%colors.length];c.style.animationDelay=Math.random()*.7+'s';c.style.transform=`rotate(${Math.random()*180}deg)`;document.body.appendChild(c);setTimeout(()=>c.remove(),3200)
+  }
+}
+function showToast(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),1500)}
+
+let audioCtx;
+function tone(freq,dur,type='sine',gain=.06,delay=0){
+  if(!soundOn)return;
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(gain,audioCtx.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+delay+dur);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+dur)
+}
+function playTap(){tone(420,.08,'sine',.025)}
+function playCorrect(){tone(523,.18,'sine',.05);tone(659,.2,'sine',.05,.11);tone(784,.28,'sine',.05,.22)}
+function playWrong(){tone(210,.18,'triangle',.035);tone(170,.18,'triangle',.03,.12)}
+function playWin(){[523,659,784,1046].forEach((f,i)=>tone(f,.35,'sine',.055,i*.12))}
+function speak(text,lang='en-US',rate=.82){
+  if(!soundOn||!('speechSynthesis'in window))return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;u.pitch=1.12;speechSynthesis.speak(u)
+}
+function speakLetter(l){speak(l,'en-US',.68)}
+function speakAnimal(a){speak(a.en,'en-US',.78)}
+function speakMatch(a){if(!soundOn)return;setTimeout(()=>speak(`${a.l}. ${a.en}`,'en-US',.72),260)}
+function animalEmoji(l){return ({A:'🐊',B:'🐻',C:'🐱',D:'🐶',E:'🐘',F:'🦊',G:'🦒',H:'🐴',I:'🦎',J:'🐆',K:'🦘',L:'🦁',M:'🐒',N:'🐦',O:'🦉',P:'🐼',Q:'🐦',R:'🐰',S:'🐍',T:'🐯',U:'🦔',V:'🦅',W:'🐳',X:'🐟',Y:'🐂',Z:'🦓'})[l]||'🐾'}
+
+$('#modeGrid').addEventListener('click',e=>{const b=e.target.closest('.mode-btn');if(!b)return;document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');pairCount=Number(b.dataset.pairs)});
+$('#startBtn').addEventListener('click',()=>{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();$('#startOverlay').classList.remove('show');createRound(false)});
+$('#continueBtn').addEventListener('click',()=>{$('#winOverlay').classList.remove('show');createRound(false)});
+$('#repeatBtn').addEventListener('click',()=>createRound(true));
+$('#nextBtn').addEventListener('click',()=>createRound(false));
+$('#soundToggle').addEventListener('click',()=>{soundOn=!soundOn;save();updateHud();showToast(soundOn?'เปิดเสียงแล้ว 🔊':'ปิดเสียงแล้ว 🔇');if(soundOn)playCorrect()});
+window.addEventListener('resize',()=>requestAnimationFrame(redrawLines));
+window.addEventListener('orientationchange',()=>setTimeout(redrawLines,250));
+updateHud();
+</script>
+</body>
+</html>
